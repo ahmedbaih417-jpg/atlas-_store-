@@ -44,5 +44,69 @@
       <div class="item"><strong>Nom du produit</strong><p>Description courte du produit.</p><div class="price">4 500 DZD</div></div>
       <div class="item"><strong>Nom du produit</strong><p>Description courte du produit.</p><div class="price">4 500 DZD</div></div>
     </section>
+    <div class="modal" id="orderModal">
+  <form class="box" id="orderForm">
+    <strong id="modalProduct">Commander</strong>
+    <input type="text" id="clientName" placeholder="Nom et prénom" required />
+    <input type="tel" id="clientPhone" placeholder="Téléphone (05 / 06 / 07)" required />
+    <select id="wilaya" required>
+      <option value="">Choisir la Wilaya (1 - 58)</option>
+    </select>
+    <select id="deliveryType">
+      <option value="Stop Desk (Bureau)">Stop Desk (Bureau)</option>
+      <option value="À domicile">À domicile</option>
+    </select>
+    <button class="btn" type="submit">Envoyer sur WhatsApp</button>
+    <button type="button" id="closeModal" style="background:#eee;color:#111;border:0;padding:8px;border-radius:8px;">Annuler</button>
+  </form>
+</div>
+
+<script>
+  const WA_PHONE = "213XXXXXXXXX";
+  const wilayas = [
+    "01 Adrar","02 Chlef","03 Laghouat","04 Oum El Bouaghi","05 Batna","06 Béjaïa","07 Biskra","08 Béchar","09 Blida","10 Bouira",
+    "11 Tamanrasset","12 Tébessa","13 Tlemcen","14 Tiaret","15 Tizi Ouzou","16 Alger","17 Djelfa","18 Jijel","19 Sétif","20 Saïda",
+    "21 Skikda","22 Sidi Bel Abbès","23 Annaba","24 Guelma","25 Constantine","26 Médéa","27 Mostaganem","28 M'Sila","29 Mascara","30 Ouargla",
+    "31 Oran","32 El Bayadh","33 Illizi","34 Bordj Bou Arréridj","35 Boumerdès","36 El Tarf","37 Tindouf","38 Tissemsilt","39 El Oued","40 Khenchela",
+    "41 Souk Ahras","42 Tipaza","43 Mila","44 Aïn Defla","45 Naâma","46 Aïn Témouchent","47 Ghardaïa","48 Relizane","49 Timimoun","50 Bordj Badji Mokhtar",
+    "51 Ouled Djellal","52 Béni Abbès","53 In Salah","54 In Guezzam","55 Touggourt","56 Djanet","57 El M'Ghair","58 El Meniaa"
+  ];
+  const sel = document.getElementById("wilaya");
+  wilayas.forEach(w => { const o = document.createElement("option"); o.value = w; o.textContent = w; sel.appendChild(o); });
+
+  let current = { name: "", price: "" };
+  const modal = document.getElementById("orderModal");
+
+  document.querySelectorAll("#produits .item").forEach(item => {
+    const name = (item.querySelector("strong")?.textContent || "Produit").trim();
+    const price = (item.querySelector(".price")?.textContent || "").trim();
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn order-btn";
+    btn.textContent = "Commander";
+    btn.addEventListener("click", () => {
+      current = { name, price };
+      document.getElementById("modalProduct").textContent = `${name} — ${price}`;
+      modal.classList.add("open");
+    });
+    item.appendChild(btn);
+  });
+
+  document.getElementById("closeModal").onclick = () => modal.classList.remove("open");
+
+  document.getElementById("orderForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const msg =
+      `Nouvelle commande Atlas:%0A` +
+      `Produit: ${current.name} (${current.price})%0A` +
+      `Client: ${document.getElementById("clientName").value}%0A` +
+      `Tél: ${document.getElementById("clientPhone").value}%0A` +
+      `Wilaya: ${sel.value}%0A` +
+      `Livraison: ${document.getElementById("deliveryType").value}`;
+    window.open(`https://wa.me/${WA_PHONE}?text=${msg}`, "_blank");
+    modal.classList.remove("open");
+  });
+</script>
+
   </body>
 </html>
